@@ -1,10 +1,10 @@
 //! Primary and contained keys, managed events and immutable JSON Item snapshots.
 #![forbid(unsafe_code)]
 
-use chrono::{Datelike, NaiveDateTime};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashSet};
+use time::{PrimitiveDateTime, macros::format_description};
 
 const MAX_INT: u64 = (1 << 53) - 1;
 
@@ -174,11 +174,13 @@ fn portable(v: &Value, depth: u8) -> Result<()> {
 }
 
 fn timestamp(s: &str) -> bool {
-    let format = "%Y-%m-%dT%H:%M:%S%.3fZ";
+    // A fixed, uppercase UTC profile. Keep the year range and millisecond
+    // precision identical to the Python and TypeScript wire examples.
+    let format =
+        format_description!("[year]-[month]-[day]T[hour]:[minute]:[second].[subsecond digits:3]Z");
     s.len() == 24
-        && s.get(17..19) != Some("60")
-        && NaiveDateTime::parse_from_str(s, format)
-            .is_ok_and(|t| t.year() > 0 && t.format(format).to_string() == s)
+        && s.as_bytes()[0].is_ascii_digit()
+        && PrimitiveDateTime::parse(s, format).is_ok_and(|t| t.year() > 0)
 }
 
 /// An immutable, validated JSON snapshot. Additional domain fields are preserved.
@@ -379,7 +381,7 @@ pub enum Error {
     Duplicate,
     #[error("missing or stale snapshot")]
     Conflict,
-    #[error("GET failed ({0})")]
+    #[error("HTTP request failed ({0})")]
     Http(u16),
     #[error("file operation failed")]
     Io(#[from] std::io::Error),

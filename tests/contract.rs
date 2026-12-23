@@ -87,3 +87,38 @@ fn numeric_snapshot_equality_is_recursive_and_type_safe() -> Result<()> {
     );
     Ok(())
 }
+
+#[test]
+fn managed_event_profile_uses_real_calendar_dates_and_exact_milliseconds() {
+    let mut data = rows()[0].data().clone();
+    for stamp in [
+        "0001-01-01T00:00:00.000Z",
+        "2000-02-29T12:00:00.090Z",
+        "2024-02-29T23:59:59.999Z",
+        "9999-12-31T23:59:59.999Z",
+    ] {
+        data["events"]["updated"]["at"] = json!(stamp);
+        let actual = Item::new(data.clone()).unwrap();
+        assert_eq!(actual.data()["events"]["updated"]["at"], stamp);
+    }
+    for stamp in [
+        "0000-01-01T00:00:00.000Z",
+        "1900-02-29T12:00:00.000Z",
+        "2100-02-29T12:00:00.000Z",
+        "2026-04-31T12:00:00.000Z",
+        "2026-04-30T12:00:00.00Z",
+        "2026-04-30T12:00:00.0000Z",
+        "2026-04-30T12:00:00.000z",
+        "2026-04-30t12:00:00.000Z",
+        "2026-04-30T12:00:00.000+00:00",
+        "2026-04-30T12:60:00.000Z",
+        "2026-04-30T24:00:00.000Z",
+        "2026-04-30T12:00:60.000Z",
+        "2026-04-30T12:00:00.00é",
+        "",
+    ] {
+        data["events"]["updated"]["at"] = json!(stamp);
+        assert!(Item::new(data.clone()).is_err(), "{stamp}");
+    }
+    assert_eq!(Error::Http(403).to_string(), "HTTP request failed (403)");
+}
