@@ -1,0 +1,20 @@
+[package]
+name = "fjell-types"
+description = "Primary and contained keys, managed events and immutable JSON Item snapshots."
+version = "0.1.0-alpha.1"
+edition = "2024"
+rust-version = "1.89"
+license = "Apache-2.0"
+repository = "https://github.com/fjellgrunn/rust-types"
+publish = false
+include = ["src/**", "tests/**", "fixtures/**", "docs/**", "AGENTS.md", "LICENSE", "README.md", "Cargo.toml", "Cargo.lock"]
+
+
+[dependencies]
+
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+thiserror = "2"
+
+[dev-dependencies]
