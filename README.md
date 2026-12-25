@@ -1,4 +1,10 @@
+[![Fjell Types · Rust. Primary and contained Items.](https://raw.githubusercontent.com/fjellgrunn/.github/852d51c72c2be6148576036a765d66b113c54f45/art/rust-types.jpg)](https://getfjell.com/types.html?language=rust)
+
+[Field guide](https://getfjell.com/types.html?language=rust) · [Diagram](https://getfjell.com/diagrams.html?language=rust#flow-types) · [Connections](https://getfjell.com/architecture.html?language=rust#part-types) · [Playbook](https://github.com/fjellgrunn/rust-types/blob/30fabcb2547019050ce87bb88fb2a0e5c5b86843/docs/playbooks.md) · [For agents](https://getfjell.com/agents.html)
+
 # Fjell types for Rust
+
+> Choose this when a record needs its parent to be identified. Test entry `0` in two accounts and keep the two keys distinct.
 
 **Source preview · Rust 1.89+ · Apache-2.0**
 
